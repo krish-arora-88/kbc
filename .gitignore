@@ -1,8 +1,49 @@
-build
-*.egg-info
-**/__pycache__
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
 **/*cpython*
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env/
+
+# Distribution / packaging
+*.so
+*.dylib
+
+# C extension build artifacts
 kbc/lib/bindings.cpp
-dist
-kbc/data
+
+# Dataset files (downloaded separately)
+kbc/data/
+
+# NFS lock files
 **/.nfs*
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage

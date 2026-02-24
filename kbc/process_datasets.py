@@ -9,6 +9,7 @@ import os
 import errno
 from pathlib import Path
 import pickle
+from typing import Dict, List
 
 import numpy as np
 
@@ -17,16 +18,31 @@ from collections import defaultdict
 DATA_PATH = pkg_resources.resource_filename('kbc', 'data/')
 
 
-def prepare_dataset(path, name):
-    """
-    Given a path to a folder containing tab separated files :
-     train, test, valid
-    In the format :
-    (lhs)\t(rel)\t(rhs)\n
-    Maps each entity and relation to a unique id, create corresponding folder
-    name in pkg/data, with mapped train/test/valid files.
-    Also create to_skip_lhs / to_skip_rhs for filtered metrics and
-    rel_id / ent_id for analysis.
+def prepare_dataset(path: str, name: str) -> None:
+    """Process raw tab-separated KBC data files and save them as pickles.
+
+    Given a directory containing ``train``, ``valid``, and ``test`` files in
+    TSV format (one ``lhs\\trel\\trhs`` triple per line), this function:
+
+    1. Builds entity and relation vocabularies and writes ``ent_id`` and
+       ``rel_id`` mapping files.
+    2. Re-encodes each split as a NumPy ``uint64`` array and saves it as a
+       pickle inside ``kbc/data/<name>/``.
+    3. Builds filtered-metric lookup tables (``to_skip.pickle``) mapping
+       ``(subject, relation)`` pairs to the full list of correct objects in
+       the dataset.
+    4. Computes entity frequency distributions and saves them as
+       ``probas.pickle`` for optional importance-weighted sampling.
+
+    Args:
+        path: Path to the folder containing the raw ``train``, ``valid``,
+              and ``test`` TSV files.
+        name: Name of the dataset (e.g. ``"FB15K"``).  Used as the output
+              subdirectory name under ``kbc/data/``.
+
+    Raises:
+        OSError: If the output directory already exists (errno.EEXIST) or
+                 another filesystem error occurs.
     """
     files = ['train', 'valid', 'test']
     entities, relations = set(), set()
@@ -71,14 +87,14 @@ def prepare_dataset(path, name):
     print("creating filtering lists")
 
     # create filtering files
-    to_skip = {'lhs': defaultdict(set), 'rhs': defaultdict(set)}
+    to_skip: Dict[str, Dict] = {'lhs': defaultdict(set), 'rhs': defaultdict(set)}
     for f in files:
         examples = pickle.load(open(Path(DATA_PATH) / name / (f + '.pickle'), 'rb'))
         for lhs, rel, rhs in examples:
             to_skip['lhs'][(rhs, rel + n_relations)].add(lhs)  # reciprocals
             to_skip['rhs'][(lhs, rel)].add(rhs)
 
-    to_skip_final = {'lhs': {}, 'rhs': {}}
+    to_skip_final: Dict[str, Dict] = {'lhs': {}, 'rhs': {}}
     for kk, skip in to_skip.items():
         for k, v in skip.items():
             to_skip_final[kk][k] = sorted(list(v))
@@ -107,7 +123,7 @@ def prepare_dataset(path, name):
 
 
 if __name__ == "__main__":
-    datasets = ['FB15K', 'WN', 'WN18RR', 'FB237', 'YAGO3-10']
+    datasets: List[str] = ['FB15K', 'WN', 'WN18RR', 'FB237', 'YAGO3-10']
     for d in datasets:
         print("Preparing dataset {}".format(d))
         try:
@@ -123,4 +139,3 @@ if __name__ == "__main__":
                 print("File exists. skipping...")
             else:
                 raise
-

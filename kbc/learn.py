@@ -111,12 +111,18 @@ optim_method = {
 optimizer = KBCOptimizer(model, regularizer, optim_method, args.batch_size)
 
 
-def avg_both(mrrs: Dict[str, float], hits: Dict[str, torch.FloatTensor]):
-    """
-    aggregate metrics for missing lhs and rhs
-    :param mrrs: d
-    :param hits:
-    :return:
+def avg_both(mrrs: Dict[str, float], hits: Dict[str, torch.FloatTensor]) -> Dict[str, object]:
+    """Aggregate MRR and Hits@k metrics by averaging over lhs and rhs directions.
+
+    Args:
+        mrrs: Dictionary mapping ``"lhs"`` and ``"rhs"`` to their respective
+              mean reciprocal rank values.
+        hits: Dictionary mapping ``"lhs"`` and ``"rhs"`` to FloatTensors of
+              Hits@k values.
+
+    Returns:
+        Dictionary with keys ``"MRR"`` (float) and ``"hits@[1,3,10]"``
+        (FloatTensor), each averaged over both evaluation directions.
     """
     m = (mrrs['lhs'] + mrrs['rhs']) / 2.
     h = (hits['lhs'] + hits['rhs']) / 2.
@@ -124,7 +130,7 @@ def avg_both(mrrs: Dict[str, float], hits: Dict[str, torch.FloatTensor]):
 
 
 cur_loss = 0
-curve = {'train': [], 'valid': [], 'test': []}
+curve: Dict[str, list] = {'train': [], 'valid': [], 'test': []}
 for e in range(args.max_epochs):
     cur_loss = optimizer.epoch(examples)
 

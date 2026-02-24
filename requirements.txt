@@ -1,5 +1,10 @@
-tqdm
-pytorch
-numpy
-scikit-learn
-scipy
+# Core deep learning framework — install pytorch separately via https://pytorch.org
+# for your platform (CPU or CUDA). Example:
+#   conda install pytorch torchvision torchaudio pytorch-cuda=12.1 -c pytorch -c nvidia
+# or for CPU-only:
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+
+tqdm>=4.66
+numpy>=1.26
+scikit-learn>=1.4
+scipy>=1.12

@@ -1,16 +1,38 @@
 # Knowledge Base Completion (kbc)
+
 This code reproduces results in [Canonical Tensor Decomposition for Knowledge Base Completion](https://arxiv.org/abs/1806.07297) (ICML 2018).
 
+## Prerequisites
+
+- **Python** 3.10 or later
+- **Conda** (recommended) or pip
+- **PyTorch** 2.0+ — install separately from [pytorch.org](https://pytorch.org/get-started/locally/) for your platform
+- **GPU** (optional but recommended) — NVIDIA GPU with CUDA support speeds up training significantly
+
 ## Installation
-Create a conda environment with pytorch cython and scikit-learn :
-```
-conda create --name kbc_env python=3.7
-source activate kbc_env
-conda install --file requirements.txt -c pytorch
+
+Create a conda environment with Python 3.10 and activate it:
+
+```bash
+conda create --name kbc_env python=3.10
+conda activate kbc_env
 ```
 
-Then install the kbc package to this environment
+Install PyTorch for your platform by following the instructions at [pytorch.org](https://pytorch.org/get-started/locally/). For example, for a CPU-only install:
+
+```bash
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
 ```
+
+Then install the remaining dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Finally, install the kbc package into the environment:
+
+```bash
 python setup.py install
 ```
 
@@ -47,7 +69,7 @@ regularized with the weighted N3 on several datasets, for several dimensions. We
 For rank 2000 : learning rate 1e-2, batch-size 100, max epochs 200.
 
 |   rank     | 5|25|50|100|500|2000|
-|------------|--|--|--|---|---|----|
+|------------|--|--|--|---|---|-----|
 |   MRR      | 0.36|0.61|0.78|0.83|0.84|0.86 |
 |   H@1      | 0.27|0.52|0.73|0.79|0.80|0.83 |
 |   H@3      | 0.41|0.67|0.81|0.85|0.87|0.87 |
